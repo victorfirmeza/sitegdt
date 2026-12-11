@@ -1,0 +1,30 @@
+name: Publicar no Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "_headers"
+      - ".github/workflows/publicar-cloudflare.yml"
+  workflow_dispatch:
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar pasta do site
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+          if [ -f _headers ]; then cp _headers dist/; fi
+      - name: Publicar no Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=gentedetalento --branch=main
