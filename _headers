@@ -5,3 +5,5 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+
+# Publicacao automatica GitHub -> Cloudflare Pages (teste em 11/12/2026)
