@@ -1113,7 +1113,7 @@ if(!ok)return;
 var body='Nome: '+nome.value.trim()+'\nE-mail: '+email.value.trim()+'\n\n'+msg.value.trim();
 var url='mailto:gentedetalento@outlook.com.br?subject='+encodeURIComponent(assunto.value.trim()||'Contato pelo site — Gente de Talento')+'&body='+encodeURIComponent(body);
 done.style.display='block';
-try{window.open(url,'_top');}catch(_){location.assign(url);}
+window.location.href=url;
 });
 document.getElementById('email-copy').addEventListener('click',function(){
 var btn=this;function ok(){btn.textContent='E-mail copiado \u2713 gentedetalento@outlook.com.br';setTimeout(function(){btn.textContent='ou copie o endereço: gentedetalento@outlook.com.br';},3000);}
