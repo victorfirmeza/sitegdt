@@ -1063,7 +1063,7 @@
 .email-btn{border:0;border-radius:999px;padding:12px 20px;font:700 15px system-ui,sans-serif;cursor:pointer}
 .email-send{background:#173d2c;color:#f7f2e7}
 .email-cancel{background:transparent;color:#173d2c;border:1px solid #cfc4ab}
-.email-copy{display:block;margin-top:16px;font-size:13px;color:#8a5a2e;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.email-copy{display:block;margin:18px auto 0;font-size:13px;color:#173d2c;background:#efe7d6;border:1px solid #cfc4ab;border-radius:999px;padding:9px 16px;cursor:pointer;font-family:system-ui,sans-serif}
 .email-done{display:none;margin-top:16px;background:#e3efe4;border:1px solid #9dbfa4;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
 </style>
 <div class="email-modal" id="email-modal" role="dialog" aria-modal="true" aria-labelledby="email-title">
@@ -1094,7 +1094,7 @@
         <button type="button" class="email-btn email-cancel" id="email-gmail">Abrir no Gmail</button>
       </div>
     </form>
-    <button type="button" class="email-copy" id="email-copy">ou copie o endereço: gentedetalento@outlook.com.br</button>
+    <button type="button" class="email-copy" id="email-copy">Prefere copiar o endereço? <strong>gentedetalento@outlook.com.br</strong></button>
   </div>
 </div>
 <script>
@@ -1124,7 +1124,7 @@ window.open('https://outlook.live.com/mail/0/deeplink/compose?to=gentedetalento@
 document.getElementById('email-gmail').addEventListener('click',function(){var d=dados();if(!d)return;done.style.display='block';
 window.open('https://mail.google.com/mail/?view=cm&fs=1&to=gentedetalento@outlook.com.br&su='+encodeURIComponent(d.assunto)+'&body='+encodeURIComponent(d.body),'_blank','noopener');});
 document.getElementById('email-copy').addEventListener('click',function(){
-var btn=this;function ok(){btn.textContent='E-mail copiado \u2713 gentedetalento@outlook.com.br';setTimeout(function(){btn.textContent='ou copie o endereço: gentedetalento@outlook.com.br';},3000);}
+var btn=this;function ok(){btn.textContent='E-mail copiado \u2713 gentedetalento@outlook.com.br';setTimeout(function(){btn.innerHTML='Prefere copiar o endereço? <strong>gentedetalento@outlook.com.br</strong>';},3000);}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('gentedetalento@outlook.com.br').then(ok).catch(ok);}else{ok();}
 });
 })();
