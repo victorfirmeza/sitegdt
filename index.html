@@ -1088,6 +1088,11 @@
         <button type="button" class="email-btn email-cancel" id="email-cancel">Cancelar</button>
         <button type="submit" class="email-btn email-send">Enviar pelo meu e-mail</button>
       </div>
+      <p style="margin:16px 0 8px;font-size:13px;opacity:.8">No computador, se nada abrir, use uma destas opções:</p>
+      <div class="email-actions" style="justify-content:flex-start;margin-top:0">
+        <button type="button" class="email-btn email-cancel" id="email-outlook">Abrir no Outlook (web)</button>
+        <button type="button" class="email-btn email-cancel" id="email-gmail">Abrir no Gmail</button>
+      </div>
     </form>
     <button type="button" class="email-copy" id="email-copy">ou copie o endereço: gentedetalento@outlook.com.br</button>
   </div>
@@ -1105,16 +1110,19 @@ document.getElementById('email-cancel').addEventListener('click',close);
 modal.addEventListener('click',function(e){if(e.target===modal)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close();});
 function err(id,bad){document.getElementById(id).style.display=bad?'block':'none';return !bad;}
-form.addEventListener('submit',function(e){e.preventDefault();
-var ok=err('err-nome',!nome.value.trim());
+function dados(){var ok=err('err-nome',!nome.value.trim());
 ok=err('err-email',!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))&&ok;
 ok=err('err-msg',!msg.value.trim())&&ok;
-if(!ok)return;
-var body='Nome: '+nome.value.trim()+'\nE-mail: '+email.value.trim()+'\n\n'+msg.value.trim();
-var url='mailto:gentedetalento@outlook.com.br?subject='+encodeURIComponent(assunto.value.trim()||'Contato pelo site — Gente de Talento')+'&body='+encodeURIComponent(body);
+if(!ok)return null;
+return{assunto:assunto.value.trim()||'Contato pelo site — Gente de Talento',body:'Nome: '+nome.value.trim()+'\nE-mail: '+email.value.trim()+'\n\n'+msg.value.trim()};}
+form.addEventListener('submit',function(e){e.preventDefault();var d=dados();if(!d)return;
 done.style.display='block';
-window.location.href=url;
+window.location.href='mailto:gentedetalento@outlook.com.br?subject='+encodeURIComponent(d.assunto)+'&body='+encodeURIComponent(d.body);
 });
+document.getElementById('email-outlook').addEventListener('click',function(){var d=dados();if(!d)return;done.style.display='block';
+window.open('https://outlook.live.com/mail/0/deeplink/compose?to=gentedetalento@outlook.com.br&subject='+encodeURIComponent(d.assunto)+'&body='+encodeURIComponent(d.body),'_blank','noopener');});
+document.getElementById('email-gmail').addEventListener('click',function(){var d=dados();if(!d)return;done.style.display='block';
+window.open('https://mail.google.com/mail/?view=cm&fs=1&to=gentedetalento@outlook.com.br&su='+encodeURIComponent(d.assunto)+'&body='+encodeURIComponent(d.body),'_blank','noopener');});
 document.getElementById('email-copy').addEventListener('click',function(){
 var btn=this;function ok(){btn.textContent='E-mail copiado \u2713 gentedetalento@outlook.com.br';setTimeout(function(){btn.textContent='ou copie o endereço: gentedetalento@outlook.com.br';},3000);}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('gentedetalento@outlook.com.br').then(ok).catch(ok);}else{ok();}
