@@ -1102,8 +1102,8 @@
 var card=document.getElementById('email-card');if(!card)return;
 var modal=document.getElementById('email-modal'),form=document.getElementById('email-form');
 var nome=document.getElementById('em-nome'),email=document.getElementById('em-email'),assunto=document.getElementById('em-assunto'),msg=document.getElementById('em-msg'),done=document.getElementById('email-done');
-function open(){modal.classList.add('open');done.style.display='none';setTimeout(function(){nome.focus();},60);}
-function close(){modal.classList.remove('open');card.focus();}
+function open(){modal.classList.add('open');document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';done.style.display='none';setTimeout(function(){nome.focus();},60);}
+function close(){modal.classList.remove('open');document.documentElement.style.overflow='';document.body.style.overflow='';card.focus();}
 card.addEventListener('click',function(e){e.preventDefault();open();});
 document.getElementById('email-close').addEventListener('click',close);
 document.getElementById('email-cancel').addEventListener('click',close);
