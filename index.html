@@ -1062,9 +1062,9 @@
           waOverlay.classList.add('open');
           var modal = waOverlay.querySelector('.wa-modal');
           if (modal && waOpenBtn) {
-            var b = waOpenBtn.getBoundingClientRect(), m = modal.getBoundingClientRect();
-            modal.style.setProperty('--wa-dx', (b.left + b.width/2 - (m.left + m.width/2)) + 'px');
-            modal.style.setProperty('--wa-dy', (b.top + b.height/2 - (m.top + m.height/2)) + 'px');
+            var b = waOpenBtn.getBoundingClientRect();
+            modal.style.setProperty('--wa-dx', (b.left + b.width/2 - (modal.offsetLeft + modal.offsetWidth/2)) + 'px');
+            modal.style.setProperty('--wa-dy', (b.top + b.height/2 - (modal.offsetTop + modal.offsetHeight/2)) + 'px');
             modal.getAnimations().forEach(function(a){a.cancel();}); modal.style.animation = 'none'; void modal.offsetWidth; modal.style.animation = '';
           }
           document.body.style.overflow = 'clip';
