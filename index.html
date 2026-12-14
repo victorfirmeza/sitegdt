@@ -1059,12 +1059,12 @@
         function openWa() {
           waLastFocus = document.activeElement;
           waOverlay.classList.add('open');
-          document.body.style.overflow = 'hidden'; document.body.classList.add('modal-open');
+          document.body.style.overflow = 'clip';
           if (waCloseBtn) waCloseBtn.focus();
         }
         function closeWa() {
           waOverlay.classList.remove('open');
-          document.body.style.overflow = ''; document.body.classList.remove('modal-open');
+          document.body.style.overflow = '';
           if (waLastFocus && waLastFocus.focus) waLastFocus.focus();
         }
         if (waOpenBtn) waOpenBtn.addEventListener('click', openWa);
