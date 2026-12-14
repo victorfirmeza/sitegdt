@@ -151,8 +151,8 @@
         display:flex; flex-direction:column;
       }
       @media (prefers-reduced-motion: no-preference){
-        .wa-overlay.open .wa-modal{animation:wa-in .22s ease-out}
-        @keyframes wa-in{from{opacity:0; transform:translateY(14px) scale(.98)} to{opacity:1; transform:none}}
+        .wa-overlay.open .wa-modal{animation:wa-in .3s cubic-bezier(.2,.8,.25,1)}
+        @keyframes wa-in{from{opacity:0; transform:translate(var(--wa-dx,0),var(--wa-dy,0)) scale(.15)} to{opacity:1; transform:none}}
       }
       .wa-close{
         position:absolute; top:12px; right:12px;
@@ -1060,6 +1060,13 @@
         function openWa() {
           waLastFocus = document.activeElement;
           waOverlay.classList.add('open');
+          var modal = waOverlay.querySelector('.wa-modal');
+          if (modal && waOpenBtn) {
+            var b = waOpenBtn.getBoundingClientRect(), m = modal.getBoundingClientRect();
+            modal.style.setProperty('--wa-dx', (b.left + b.width/2 - (m.left + m.width/2)) + 'px');
+            modal.style.setProperty('--wa-dy', (b.top + b.height/2 - (m.top + m.height/2)) + 'px');
+            modal.style.animation = 'none'; void modal.offsetWidth; modal.style.animation = '';
+          }
           document.body.style.overflow = 'clip';
           if (waCloseBtn) waCloseBtn.focus();
         }
