@@ -118,6 +118,7 @@
       .topbar-group svg{flex:0 0 auto}
       .topbar-group + .topbar-cta{margin-left:10px}
 
+      body.modal-open .tabbar{position:fixed; top:71px; left:0; right:0; z-index:90}
       .tabbar-group{
         display:none;
         margin-left:auto; align-self:center; align-items:center; gap:8px;
@@ -1058,12 +1059,12 @@
         function openWa() {
           waLastFocus = document.activeElement;
           waOverlay.classList.add('open');
-          document.body.style.overflow = 'hidden';
+          document.body.style.overflow = 'hidden'; document.body.classList.add('modal-open');
           if (waCloseBtn) waCloseBtn.focus();
         }
         function closeWa() {
           waOverlay.classList.remove('open');
-          document.body.style.overflow = '';
+          document.body.style.overflow = ''; document.body.classList.remove('modal-open');
           if (waLastFocus && waLastFocus.focus) waLastFocus.focus();
         }
         if (waOpenBtn) waOpenBtn.addEventListener('click', openWa);
