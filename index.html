@@ -2532,8 +2532,10 @@
           if (has('prazo', 'quanto tempo', 'dura', 'duracao', 'quando comeca', 'quando inicia')) {
             return forward(rawQuestion, 'Os prazos variam conforme o serviço e não estão detalhados aqui no site — essa eu não sei responder.');
           }
-          /* Preço: investimento e condições vão na proposta/apresentação */
-          if (has('preco', 'custa', 'custo', 'valor', 'investimento', 'orcamento', 'quanto e', 'quanto fica', 'tabela')) {
+          /* Preço: o valor depende do serviço contratado; investimento
+             e condições vão na proposta/apresentação, com direcionamento
+             para o contato com a equipe */
+          function priceAnswer() {
             return {
               p: ['Não tenho uma tabela de preços aqui: o investimento depende do serviço e do escopo, e vai detalhado na apresentação ou proposta que a equipe envia — com metodologia, etapas do processo e condições de contratação.',
                   'Quer que eu te encaminhe? Já deixo a pergunta pronta:'],
@@ -2543,6 +2545,25 @@
                   'Olá, equipe da Gente de Talento!\n\nQuero saber os valores dos serviços para a minha empresa. Podem me enviar a apresentação detalhada, com metodologia, etapas e condições?\n\nObrigado(a)!')
               ]
             };
+          }
+          /* Missão e valores: mostra a missão e, sobre os valores,
+             responde do jeito que já respondia — o valor depende do
+             serviço contratado — sugerindo o direcionamento para o
+             contato. Vem antes do preço para a missão não ficar de
+             fora quando a pergunta junta os dois assuntos */
+          if (has('missao', 'dna', 'proposito')) {
+            var missionAnswer = {
+              p: ['Nossa missão: oferecer soluções personalizadas e inovadoras em gestão de pessoas, impulsionando o crescimento sustentável das empresas e dos profissionais.']
+            };
+            if (has('valor', 'preco', 'custa', 'custo', 'investimento', 'orcamento')) {
+              var valuesAnswer = priceAnswer();
+              missionAnswer.p = missionAnswer.p.concat(valuesAnswer.p);
+              missionAnswer.actions = valuesAnswer.actions;
+            }
+            return missionAnswer;
+          }
+          if (has('preco', 'custa', 'custo', 'valor', 'investimento', 'orcamento', 'quanto e', 'quanto fica', 'tabela')) {
+            return priceAnswer();
           }
           /* Grupo de vagas */
           if (has('vaga', 'emprego', 'curriculo', 'grupo de vagas', 'trabalhar com voces', 'oportunidade')) {
@@ -2628,20 +2649,6 @@
               actions: [
                 { label: 'Ver os serviços', cls: 'primary', goto: 'servicos' },
                 waAction('Olá! Vim pelo site da Gente de Talento e quero conhecer os serviços para a minha organização.')
-              ]
-            };
-          }
-          /* Missão e valores */
-          if (has('missao', 'valores', 'dna', 'proposito')) {
-            return {
-              p: ['Nossa missão: oferecer soluções personalizadas e inovadoras em gestão de pessoas, impulsionando o crescimento sustentável das empresas e dos profissionais.',
-                  'E estes são os cinco valores da Gente de Talento:'],
-              list: [
-                'Humanização — pessoas no centro de tudo que fazemos',
-                'Proximidade — relações de confiança e parceria',
-                'Excelência — qualidade em cada entrega',
-                'Inovação — soluções criativas e disruptivas',
-                'Ética — responsabilidade e transparência'
               ]
             };
           }
