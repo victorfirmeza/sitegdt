@@ -428,9 +428,10 @@
 
       main{max-width:1180px; margin:0 auto; padding:0 20px 56px}
       /* Página única, na ordem: Início, Serviços, Clientes, Presença,
-         Sobre, Missão e valores, citação e Contato. As âncoras param
-         abaixo do topo + menus grudados, sem ficar escondidas */
-      #inicio, #servicos, #clientes, #presenca, #sobre, #contato,
+         Sobre, Missão e valores, Para profissionais, citação e
+         Contato. As âncoras param abaixo do topo + menus grudados,
+         sem ficar escondidas */
+      #inicio, #servicos, #clientes, #presenca, #sobre, #profissionais, #contato,
       #servicos-empresa, #servicos-lideres{scroll-margin-top:136px}
 
       /* ---------- Hero ---------- */
@@ -717,30 +718,38 @@
         font-size:.9rem; letter-spacing:.06em; color:#e0aa7e;
       }
 
-      /* ---------- Para profissionais: Grupo de vagas + e-book ---------- */
+      /* ---------- Para profissionais: Grupo de vagas + e-book ----------
+         Faixa clara em creme, entre Missão e valores (escura) e a
+         citação de Carl Jung (escura), devolvendo a alternância
+         claro/escuro da página. Cores fixas da paleta nos dois modos,
+         como os demais blocos creme/verde-escuros do site */
       .profissionais{
-        background:linear-gradient(135deg, var(--blue-deep) 0%, var(--green-dark) 72%);
-        color:var(--cream); border-radius:26px; padding:46px 44px 44px;
+        background:var(--cream); color:var(--green-dark);
+        border:1px solid #ddd0ab; border-radius:26px; padding:46px 44px 44px;
         box-shadow:var(--shadow);
       }
-      .profissionais .block-kicker{color:#d99a68}
-      .profissionais h2{font-size:clamp(1.38rem,3vw,2rem); line-height:1.2; margin:0; font-weight:800; color:var(--cream); text-wrap:balance}
-      .profissionais .prof-intro{margin:10px 0 0; color:#d9e7d6; font-size:1.05rem; max-width:44em}
+      .profissionais .block-kicker{color:#8f5228}
+      .profissionais h2{font-size:clamp(1.38rem,3vw,2rem); line-height:1.2; margin:0; font-weight:800; color:var(--green-dark); text-wrap:balance}
+      .profissionais .prof-intro{margin:10px 0 0; color:#52655a; font-size:1.05rem; max-width:44em}
       .prof-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:30px}
       .prof-grid>*{min-width:0}
       .prof-card{
-        background:var(--cream); color:var(--green-dark);
-        border:1px solid rgba(246,240,224,.35); border-radius:22px;
+        background:#fffdf6; color:var(--green-dark);
+        border:1px solid #ddd0ab; border-radius:22px;
+        box-shadow:0 10px 30px rgba(16,56,38,.08);
         padding:28px; display:flex; flex-direction:column; gap:22px;
       }
-      .prof-card-main{display:grid; gap:20px; align-items:start; flex:1 1 auto}
-      .prof-grupo-main{grid-template-columns:64px minmax(0,1fr)}
-      .prof-ebook-main{grid-template-columns:136px minmax(0,1fr)}
-      .prof-icon{
-        width:64px; height:64px; border-radius:18px; background:#1faa55;
-        display:flex; align-items:center; justify-content:center;
+      /* Cartões do mesmo peso: a área visual do Grupo de vagas tem a
+         mesma largura e altura da capa do e-book, o conteúdo fica
+         centrado na altura do cartão e os botões alinham no rodapé */
+      .prof-card-main{display:grid; gap:20px; align-items:center; flex:1 1 auto}
+      .prof-grupo-main, .prof-ebook-main{grid-template-columns:136px minmax(0,1fr)}
+      .prof-visual{
+        width:136px; height:136px; max-width:100%; border-radius:14px;
+        overflow:hidden; flex:0 0 auto;
+        box-shadow:0 14px 28px rgba(6,32,19,.28);
       }
-      .prof-icon svg{width:36px; height:36px; fill:#fff}
+      .prof-visual svg{display:block; width:100%; height:100%}
       .prof-card h3{margin:2px 0 10px; font-size:1.28rem; line-height:1.25; font-weight:800; color:var(--green-dark); text-wrap:balance}
       .prof-card p{margin:0; color:#52655a; font-size:1.02rem; line-height:1.5}
       .ebook-cover{
@@ -761,17 +770,16 @@
         .profissionais{padding:32px 18px 28px; border-radius:22px}
         .prof-grid{margin-top:24px; gap:14px}
         .prof-card{padding:24px 20px; gap:20px}
-        .prof-ebook-main{grid-template-columns:112px minmax(0,1fr); gap:16px}
+        .prof-grupo-main, .prof-ebook-main{grid-template-columns:112px minmax(0,1fr); gap:16px}
+        .prof-visual{width:112px; height:112px}
         .ebook-cover{width:112px}
         .prof-card h3{font-size:1.18rem}
       }
       @media (max-width: 380px){
         .profissionais{padding:28px 16px 24px}
         .prof-card{padding:22px 18px}
-        .prof-grupo-main{grid-template-columns:54px minmax(0,1fr); gap:14px}
-        .prof-icon{width:54px; height:54px; border-radius:15px}
-        .prof-icon svg{width:30px; height:30px}
-        .prof-ebook-main{grid-template-columns:94px minmax(0,1fr); gap:14px}
+        .prof-grupo-main, .prof-ebook-main{grid-template-columns:94px minmax(0,1fr); gap:14px}
+        .prof-visual{width:94px; height:94px}
         .ebook-cover{width:94px}
         .prof-card h3{font-size:1.08rem}
         .prof-card p{font-size:.97rem}
@@ -856,10 +864,14 @@
         .topbar-cta svg{width:21px; height:21px}
         /* Menus 1px abaixo do topo de 64px, sem brecha ao rolar */
         .tabbar{top:63px}
-        /* As 4 abas dividem a largura: sem rolagem lateral */
+        /* As 5 abas dividem a largura: sem rolagem lateral, sem corte
+           nem aperto. "Profissionais" é o rótulo mais longo, então a
+           aba dele ganha uma fatia maior e a fonte acompanha a largura
+           da tela, cabendo inteira de 320px a 620px */
         .tabbar-inner{padding:0 6px; overflow-x:visible; flex-wrap:wrap}
-        .tablist{flex:1 1 100%}
-        .tab{flex:1 1 0; min-width:0; padding:14px 4px; font-size:.92rem; text-align:center}
+        .tablist{flex:1 1 100%; gap:2px}
+        .tab{flex:1 1 0; min-width:0; padding:14px 1px; font-size:clamp(.70rem,3.6vw,.88rem); text-align:center}
+        .tab[data-target="profissionais"]{flex:1.35 1 0}
         .pillars,.people,.contact-grid{grid-template-columns:minmax(0,1fr)}
         .svc-grid{grid-template-columns:minmax(0,1fr)}
         /* Valores: 2 colunas onde cabe, último cartão ocupa a linha toda */
@@ -871,7 +883,7 @@
         .value-card p{font-size:.92rem}
         .clients-grid{gap:10px; margin-top:20px}
         .client-logo{height:92px; padding:10px 12px; border-radius:14px}
-        #inicio, #servicos, #clientes, #presenca, #sobre, #contato,
+        #inicio, #servicos, #clientes, #presenca, #sobre, #profissionais, #contato,
         #servicos-empresa, #servicos-lideres{scroll-margin-top:124px}
         .quote{margin-top:40px}
         .svc-group{margin-top:28px}
@@ -938,7 +950,7 @@
          valores viram 1 coluna em linhas, tudo dentro da margem */
       @media (max-width: 380px){
         main{padding:0 12px 40px}
-        .tab{font-size:.86rem; padding:12px 2px}
+        .tab{font-size:clamp(.66rem,3.5vw,.80rem); padding:12px 1px}
         .hero{padding:28px 16px}
         .hero-mark .mark-card{width:min(188px,100%); padding:18px 12px 16px}
         .hero-mark .mark-word{font-size:.86rem; letter-spacing:.26em; text-indent:.26em}
@@ -1286,6 +1298,7 @@
           <button class="tab" type="button" data-target="inicio" aria-current="true">Início</button>
           <button class="tab" type="button" data-target="servicos" aria-current="false">Serviços</button>
           <button class="tab" type="button" data-target="sobre" aria-current="false">Sobre</button>
+          <button class="tab" type="button" data-target="profissionais" aria-current="false">Profissionais</button>
           <button class="tab" type="button" data-target="contato" aria-current="false">Contato</button>
         </div>
       </div>
@@ -1518,14 +1531,42 @@
         </section>
 
       <!-- ============ PARA PROFISSIONAIS ============ -->
-        <section class="block profissionais" aria-labelledby="h-profissionais">
+        <section class="block profissionais" id="profissionais" aria-labelledby="h-profissionais">
           <p class="block-kicker">Para profissionais</p>
           <h2 id="h-profissionais">Para quem está construindo a própria carreira</h2>
-          <p class="prof-intro">Dois caminhos para profissionais, sem misturar com os serviços para empresas.</p>
+          <p class="prof-intro">Vagas divulgadas pela Gente de Talento e um e-book para o seu currículo se destacar nelas.</p>
           <div class="prof-grid">
             <article class="prof-card">
               <div class="prof-card-main prof-grupo-main">
-                <div class="prof-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg></div>
+                <div class="prof-visual" aria-hidden="true"><svg viewBox="0 0 136 136" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="prof-grupo-bg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#175433"/>
+                      <stop offset="1" stop-color="#0a2c1c"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="136" height="136" fill="url(#prof-grupo-bg)"/>
+                  <circle cx="116" cy="18" r="30" fill="none" stroke="#b97945" stroke-width="2" opacity=".55"/>
+                  <circle cx="116" cy="18" r="19" fill="none" stroke="#e0aa7e" stroke-width="1.5" opacity=".4"/>
+                  <g fill="#e0aa7e" opacity=".55">
+                    <circle cx="14" cy="104" r="2"/><circle cx="24" cy="104" r="2"/><circle cx="34" cy="104" r="2"/>
+                    <circle cx="14" cy="114" r="2"/><circle cx="24" cy="114" r="2"/><circle cx="34" cy="114" r="2"/>
+                    <circle cx="14" cy="124" r="2"/><circle cx="24" cy="124" r="2"/><circle cx="34" cy="124" r="2"/>
+                  </g>
+                  <!-- Balão de conversa do grupo -->
+                  <path d="M84 22h30a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-17l-9 9v-9h-4a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z" fill="#f6f0e0"/>
+                  <g fill="#175433"><circle cx="90" cy="37" r="3.2"/><circle cx="99" cy="37" r="3.2"/><circle cx="108" cy="37" r="3.2"/></g>
+                  <!-- Pessoas do grupo: laterais em bege, centro em cobre -->
+                  <g>
+                    <circle cx="36" cy="72" r="11" fill="#ece2c8"/>
+                    <path d="M16 112c2-14 10-21 20-21s18 7 20 21z" fill="#ece2c8" opacity=".85"/>
+                    <circle cx="100" cy="72" r="11" fill="#ece2c8"/>
+                    <path d="M80 112c2-14 10-21 20-21s18 7 20 21z" fill="#ece2c8" opacity=".85"/>
+                    <circle cx="68" cy="64" r="14" fill="#f6f0e0"/>
+                    <path d="M42 118c3-18 13-27 26-27s23 9 26 27z" fill="#b97945"/>
+                    <path d="M60 94l8 9 8-9-3-3h-10z" fill="#f6f0e0"/>
+                  </g>
+                </svg></div>
                 <div>
                   <h3>Grupo de vagas</h3>
                   <p>Entre no grupo de WhatsApp e receba as oportunidades divulgadas pela Gente de Talento.</p>
@@ -1595,6 +1636,7 @@
           <div>Soluções em Desenvolvimento Humano</div>
         </div>
         <div class="footer-links">
+          <a href="#profissionais">Para profissionais</a>
           <a href="https://wa.me/5585997352346?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gente%20de%20Talento%20e%20quero%20mais%20informa%C3%A7%C3%B5es." target="_blank" rel="noopener">WhatsApp</a>
           <a href="https://www.instagram.com/gentedetalento.rh/" target="_blank" rel="noopener">Instagram</a>
           <a href="https://www.linkedin.com/company/gente-de-talento/" target="_blank" rel="noopener">LinkedIn</a>
@@ -1718,7 +1760,7 @@
         <button class="ai-chips-toggle" type="button" id="ai-chips-toggle" aria-expanded="false" aria-controls="ai-chips">
           <svg class="ai-chips-dots" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.2"/><circle cx="12.5" cy="3.5" r="2.2"/><circle cx="3.5" cy="12.5" r="2.2"/><circle cx="12.5" cy="12.5" r="2.2"/></svg>
           <span id="ai-chips-toggle-label">Perguntas rápidas</span>
-          <span class="ai-chips-count" aria-hidden="true">7</span>
+          <span class="ai-chips-count" aria-hidden="true">8</span>
           <svg class="ai-chips-chevron" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
         </button>
       </div>
@@ -1727,6 +1769,7 @@
         <button class="ai-chip" type="button" data-q="Quanto custa?">Quanto custa?</button>
         <button class="ai-chip" type="button" data-q="Quem são Anne e Júlia?">Quem são Anne e Júlia?</button>
         <button class="ai-chip" type="button" data-q="Como funciona o Grupo de vagas?">Grupo de vagas</button>
+        <button class="ai-chip" type="button" data-q="E-book de currículo">E-book de currículo</button>
         <button class="ai-chip" type="button" data-q="Qual é a missão e os valores?">Missão e valores</button>
         <button class="ai-chip" type="button" data-q="Quais empresas são clientes?">Clientes</button>
         <button class="ai-chip" type="button" data-q="Como falo com vocês?">Contato</button>
@@ -1763,9 +1806,9 @@
       (function () {
         /* ---------- Navegação da página única ----------
            Os menus rolam até a seção, na mesma ordem da página
-           (Início, Serviços, Sobre, Contato), e o menu ativo
-           acompanha a rolagem. Clientes e Presença contam como
-           parte de Serviços; Missão e valores e a citação, de Sobre */
+           (Início, Serviços, Sobre, Profissionais, Contato), e o menu
+           ativo acompanha a rolagem. Clientes e Presença contam como
+           parte de Serviços; Missão e valores, de Sobre */
         var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
         var navSections = tabs.map(function (t) {
           return document.getElementById(t.getAttribute('data-target'));
