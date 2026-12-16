@@ -1,0 +1,4 @@
+Contact: mailto:gentedetalento@outlook.com.br
+Expires: 2027-12-16T00:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://gentedetalento.pages.dev/.well-known/security.txt
