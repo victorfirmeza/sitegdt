@@ -830,9 +830,12 @@
         .email-toast{transition:none; transform:translate(-50%, 0)}
       }
 
+      /* Respiro inferior maior que a altura do botão do assistente
+         (20px + 70px), para ele não cobrir os links do rodapé ao
+         rolar até o fim da página */
       footer{
         margin-top:64px; background:var(--blue-nav); color:#d3e0cd;
-        padding:34px 20px calc(34px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding:34px 20px calc(102px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       .footer-inner{max-width:1180px; margin:0 auto; display:flex; flex-wrap:wrap; gap:18px; align-items:center; justify-content:space-between}
       .footer-inner .f-brand{font-family:"Montserrat",sans-serif; font-weight:800; color:#fff; letter-spacing:.04em}
@@ -911,7 +914,9 @@
         .origin{padding:24px 20px; font-size:1rem}
         .quote{padding:26px 22px}
         .quote blockquote{font-size:1.1rem}
-        footer{padding-left:16px; padding-right:16px}
+        /* No celular o botão tem 64px a 14px do rodapé da tela:
+           respiro inferior de 90px mantém os links acima dele */
+        footer{padding-left:16px; padding-right:16px; padding-bottom:calc(90px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
         .footer-links{gap:14px}
         main{padding:0 16px 44px}
         /* Tudo alinhado à largura da tela, sem sobras irregulares */
@@ -988,11 +993,14 @@
          No celular ocupa quase toda a largura sem cobrir o topo, os
          botões rápidos deslizam para o lado e, com o teclado aberto,
          a janela encolhe e sobe para cima dele (visualViewport no JS) */
+      /* Só o botão captura clique: a caixa do balão (visível ou não)
+         nunca bloqueia o conteúdo nem os links do rodapé */
       .ai-fab-wrap{
         position:fixed; z-index:95;
         right:20px;
         bottom:calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         display:flex; align-items:center; gap:10px;
+        pointer-events:none;
       }
       .ai-bubble{
         background:var(--surface); color:var(--ink);
@@ -1009,7 +1017,7 @@
         transition:opacity .35s ease, transform .35s ease;
       }
       .ai-fab{
-        position:relative; flex:0 0 auto;
+        position:relative; flex:0 0 auto; pointer-events:auto;
         width:70px; height:70px; min-height:70px; border-radius:50%;
         border:2px solid rgba(217,154,104,.65);
         background:linear-gradient(145deg, #1e5c3a, var(--green-dark) 70%);
@@ -1270,7 +1278,7 @@
       @media (prefers-reduced-motion: reduce){
         .ai-robot, .ai-robot .ai-antenna, .ai-robot .ai-eye,
         .ai-fab::before, .ai-typing span{animation:none}
-        .ai-bubble, .ai-chips, .ai-chips.collapsed,
+        .ai-bubble, .ai-bubble.show, .ai-chips, .ai-chips.collapsed,
         .ai-chips-toggle .ai-chips-chevron{transition:none}
       }
 
@@ -2359,10 +2367,66 @@
           return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         }
 
-        /* ----- Balãozinho "Oi! Posso ajudar?" ----- */
-        window.setTimeout(function () {
-          if (!welcomed && !isOpen && bubble) bubble.classList.add('show');
-        }, 1400);
+        /* ----- Balãozinho "Oi! Posso ajudar?" -----
+           Ciclo enquanto a janela estiver fechada: surge após ~1,5s,
+           fica visível ~4s, some por ~8s e repete, para não cobrir o
+           conteúdo por muito tempo. Com a janela aberta o balão fica
+           escondido e o ciclo pausado; ao fechar, retoma pelo período
+           escondido (~8s) antes de reaparecer — inclusive depois de
+           já ter aberto uma vez. Com o rodapé na tela o balão some e o
+           ciclo pausa, para não cobrir os links dele (Para profissionais,
+           WhatsApp, Instagram, LinkedIn); ao sair do rodapé, retoma pelo
+           período escondido. O balão não captura clique
+           (pointer-events:none no CSS) e, com prefers-reduced-motion,
+           a transição é desligada no CSS, mantendo os tempos */
+        var BUBBLE_FIRST_MS = 1500;
+        var BUBBLE_VISIBLE_MS = 4000;
+        var BUBBLE_HIDDEN_MS = 8000;
+        var bubbleTimer = null;
+        var footerVisible = false;
+        function clearBubbleTimer() {
+          if (bubbleTimer !== null) {
+            window.clearTimeout(bubbleTimer);
+            bubbleTimer = null;
+          }
+        }
+        function pauseBubbleCycle() {
+          clearBubbleTimer();
+          if (bubble) bubble.classList.remove('show');
+        }
+        function scheduleBubbleShow(delay) {
+          clearBubbleTimer();
+          if (!bubble || footerVisible) return;
+          bubbleTimer = window.setTimeout(function () {
+            bubbleTimer = null;
+            if (isOpen || closing || footerVisible) return;
+            bubble.classList.add('show');
+            bubbleTimer = window.setTimeout(function () {
+              bubbleTimer = null;
+              bubble.classList.remove('show');
+              if (!isOpen && !closing && !footerVisible) scheduleBubbleShow(BUBBLE_HIDDEN_MS);
+            }, BUBBLE_VISIBLE_MS);
+          }, delay);
+        }
+        scheduleBubbleShow(BUBBLE_FIRST_MS);
+
+        /* Rodapé na tela: balão escondido e ciclo pausado, em qualquer
+           largura e com a janela fechada ou aberta. Só reage à mudança
+           de estado, para a leitura inicial (rodapé fora da tela) não
+           atrasar a primeira aparição de ~1,5s */
+        var siteFooter = document.querySelector('footer');
+        if (siteFooter && 'IntersectionObserver' in window) {
+          new IntersectionObserver(function (entries) {
+            var nowVisible = entries[entries.length - 1].isIntersecting;
+            if (nowVisible === footerVisible) return;
+            footerVisible = nowVisible;
+            if (footerVisible) {
+              pauseBubbleCycle();
+            } else if (!isOpen && !closing) {
+              scheduleBubbleShow(BUBBLE_HIDDEN_MS);
+            }
+          }).observe(siteFooter);
+        }
 
         /* ----- Teclado no celular: a janela encolhe e sobe -----
            visualViewport mede a área visível de verdade; a diferença
@@ -2406,7 +2470,7 @@
           if (isOpen || closing) return;
           isOpen = true;
           cycle++;
-          if (bubble) bubble.classList.remove('show');
+          pauseBubbleCycle();
           panel.classList.add('open');
           fab.setAttribute('aria-expanded', 'true');
           fab.setAttribute('aria-label', 'Fechar o assistente da Gente de Talento');
@@ -2443,6 +2507,8 @@
           cancelAnimations();
           fab.setAttribute('aria-expanded', 'false');
           fab.setAttribute('aria-label', 'Abrir o assistente da Gente de Talento');
+          /* Retoma o ciclo pelo período escondido (~8s) */
+          scheduleBubbleShow(BUBBLE_HIDDEN_MS);
         }
         function closePanel(returnFocus) {
           if (!isOpen || closing) return;
