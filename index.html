@@ -987,7 +987,8 @@
       }
       /* ---------- Assistente de IA (botão animado + janela de conversa) ----------
          Botão flutuante no canto inferior direito: o robozinho flutua,
-         pisca e balança a anteninha, com anel pulsante e balãozinho
+         pisca e balança a anteninha, suspenso sem moldura (só sombra
+         discreta embaixo) e com o balãozinho
          "Oi! Posso ajudar?". A janela nasce do botão (animação via JS,
          como o "Fale com a gente") e volta para ele ao fechar.
          No celular ocupa quase toda a largura sem cobrir o topo, os
@@ -1016,27 +1017,18 @@
         opacity:1; visibility:visible; transform:none;
         transition:opacity .35s ease, transform .35s ease;
       }
+      /* Sem moldura/anel: o botão flutua suspenso sobre a página,
+         só com um sombreamento discreto e difuso embaixo */
       .ai-fab{
         position:relative; flex:0 0 auto; pointer-events:auto;
         width:70px; height:70px; min-height:70px; border-radius:50%;
-        border:2px solid rgba(217,154,104,.65);
+        border:0;
         background:linear-gradient(145deg, #1e5c3a, var(--green-dark) 70%);
-        box-shadow:0 14px 32px rgba(6,32,19,.38);
+        box-shadow:0 6px 16px rgba(6,32,19,.18), 0 2px 5px rgba(6,32,19,.10);
         cursor:pointer; padding:0;
         display:flex; align-items:center; justify-content:center;
       }
-      .ai-fab::before{
-        content:""; position:absolute; inset:-2px; border-radius:50%;
-        border:2px solid rgba(185,121,69,.55);
-        animation:ai-ring 2.4s ease-out infinite;
-        pointer-events:none;
-      }
-      @keyframes ai-ring{
-        0%{transform:scale(1); opacity:.85}
-        70%{transform:scale(1.38); opacity:0}
-        100%{transform:scale(1.38); opacity:0}
-      }
-      .ai-fab:hover{border-color:#e0aa7e}
+      .ai-fab:hover{box-shadow:0 8px 20px rgba(6,32,19,.22), 0 2px 6px rgba(6,32,19,.12)}
       .ai-fab:focus-visible{outline:3px solid var(--orange); outline-offset:3px; border-radius:50%}
       .ai-robot{display:block; animation:ai-float 3.2s ease-in-out infinite}
       @keyframes ai-float{
@@ -1057,7 +1049,7 @@
       }
       .ai-fab .ai-dot{
         position:absolute; top:2px; right:2px; width:15px; height:15px;
-        border-radius:50%; background:#25d366; border:2.5px solid var(--bg);
+        border-radius:50%; background:#25d366; border:2px solid var(--green-dark);
       }
 
       .ai-panel{
@@ -1277,7 +1269,7 @@
       }
       @media (prefers-reduced-motion: reduce){
         .ai-robot, .ai-robot .ai-antenna, .ai-robot .ai-eye,
-        .ai-fab::before, .ai-typing span{animation:none}
+        .ai-typing span{animation:none}
         .ai-bubble, .ai-bubble.show, .ai-chips, .ai-chips.collapsed,
         .ai-chips-toggle .ai-chips-chevron{transition:none}
       }
