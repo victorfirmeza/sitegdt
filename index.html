@@ -1064,6 +1064,8 @@
         box-shadow:0 26px 64px rgba(6,32,19,.38);
         display:none; flex-direction:column; overflow:hidden;
         transform-origin:center; will-change:transform, opacity;
+        /* Sobe/desce suave com o teclado (bottom/altura via visualViewport) */
+        transition:bottom .23s ease, height .23s ease;
       }
       .ai-panel.open{display:flex}
       .ai-head{
@@ -1084,7 +1086,7 @@
         background:#25d366; margin-right:6px; vertical-align:1px;
       }
       .ai-close{
-        flex:0 0 auto; width:42px; height:42px; min-height:42px; border-radius:50%;
+        flex:0 0 auto; width:44px; height:44px; min-height:44px; border-radius:50%;
         border:0; background:rgba(246,240,224,.16); color:var(--cream);
         font-size:1.3rem; line-height:1; cursor:pointer;
         display:flex; align-items:center; justify-content:center;
@@ -1129,14 +1131,16 @@
       .ai-action{
         display:inline-flex; align-items:center; gap:7px;
         font-family:"Montserrat",sans-serif; font-weight:700; font-size:.88rem;
-        text-decoration:none; border-radius:999px; padding:9px 15px; min-height:42px;
+        text-decoration:none; border-radius:999px; padding:10px 15px; min-height:44px;
         cursor:pointer; border:1.5px solid var(--line);
         background:var(--surface); color:var(--blue);
       }
       .ai-action svg{width:16px; height:16px; fill:currentColor; flex:0 0 auto}
       .ai-action:hover{border-color:var(--orange-deep); background:var(--orange-soft)}
-      .ai-action.wa{background:#1faa55; border-color:#1faa55; color:#fff}
-      .ai-action.wa:hover{background:#178a45; border-color:#178a45}
+      /* Verde do WhatsApp escurecido: branco sobre #0e7c3e = 5,29:1
+         (hover #0b6e35 = 6,37:1), acima dos 4,5:1 */
+      .ai-action.wa{background:#0e7c3e; border-color:#0e7c3e; color:#fff}
+      .ai-action.wa:hover{background:#0b6e35; border-color:#0b6e35}
       .ai-action.primary{background:var(--green-dark); border-color:var(--green-dark); color:var(--cream)}
       .ai-action.primary:hover{background:#1e5c3a; border-color:#1e5c3a}
       .ai-typing{display:inline-flex; gap:5px; padding:4px 2px}
@@ -1169,7 +1173,7 @@
         font-family:"Montserrat",sans-serif; font-weight:600; font-size:.85rem;
         background:var(--surface-2); color:var(--ink);
         border:1px solid var(--line); border-radius:999px;
-        padding:7px 13px; min-height:38px; cursor:pointer;
+        padding:9px 13px; min-height:44px; cursor:pointer;
         transition:background .2s ease, border-color .2s ease;
       }
       .ai-chips-toggle:hover{background:var(--orange-soft); border-color:var(--orange-deep)}
@@ -1202,17 +1206,17 @@
           padding .38s ease, visibility 0s linear .38s;
       }
       .ai-chip{
-        font-family:"Montserrat",sans-serif; font-weight:600; font-size:.86rem;
+        font-family:"Montserrat",sans-serif; font-weight:600; font-size:.9rem;
         background:var(--orange-soft); color:var(--orange-deep);
         border:1px solid rgba(185,121,69,.45); border-radius:999px;
-        padding:8px 14px; min-height:40px; cursor:pointer; white-space:nowrap;
+        padding:10px 14px; min-height:44px; cursor:pointer; white-space:nowrap;
       }
       .ai-chip:hover{background:var(--surface-2); border-color:var(--orange-deep)}
       .ai-chip:focus-visible{border-radius:999px}
 
       .ai-form{
         flex:0 0 auto; display:flex; gap:9px; align-items:center;
-        padding:10px 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding:10px 14px 14px; /* sem safe-area aqui: a janela já a conta no bottom (era em dobro) */
       }
       .ai-input{
         flex:1 1 auto; min-width:0; font:inherit; font-size:16px; color:var(--ink);
@@ -1220,7 +1224,10 @@
         background:var(--bg); border:1.5px solid var(--line); border-radius:999px;
         padding:12px 17px; min-height:50px;
       }
+      .ai-input::placeholder{color:var(--ink-soft); opacity:1}
       .ai-input:focus{outline:none; border-color:var(--orange-deep); box-shadow:0 0 0 3px var(--orange)}
+      /* Foco levado à seção pelas ações do assistente, sem contorno visual */
+      #inicio:focus, .block:focus{outline:none}
       .ai-input:focus-visible{border-radius:999px}
       .ai-send{
         flex:0 0 auto; width:50px; height:50px; min-height:50px; border-radius:50%;
@@ -1257,10 +1264,15 @@
           height:min(640px, calc(var(--ai-vvh, 100dvh) - 20px));
         }
         .ai-chips{
-          flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+          flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; overscroll-behavior:contain;
           -webkit-overflow-scrolling:touch;
           padding-left:14px; padding-right:14px;
+          /* Fade na borda direita sinalizando o deslize; some no fim
+             da fileira (classe .at-end via JS) */
+          -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 38px), transparent);
+          mask-image:linear-gradient(to right, #000 calc(100% - 38px), transparent);
         }
+        .ai-chips.at-end{-webkit-mask-image:none; mask-image:none}
         .ai-chips::-webkit-scrollbar{display:none}
         .ai-chip{flex:0 0 auto}
         .ai-head{padding:12px 14px}
@@ -1271,7 +1283,7 @@
         .ai-robot, .ai-robot .ai-antenna, .ai-robot .ai-eye,
         .ai-typing span{animation:none}
         .ai-bubble, .ai-bubble.show, .ai-chips, .ai-chips.collapsed,
-        .ai-chips-toggle .ai-chips-chevron{transition:none}
+        .ai-chips-toggle .ai-chips-chevron, .ai-panel{transition:none}
       }
 
       @media (prefers-reduced-motion: reduce){
@@ -2360,15 +2372,14 @@
         }
 
         /* ----- Balãozinho "Oi! Posso ajudar?" -----
-           Ciclo enquanto a janela estiver fechada: surge após ~1,5s,
-           fica visível ~4s, some por ~8s e repete, para não cobrir o
-           conteúdo por muito tempo. Com a janela aberta o balão fica
-           escondido e o ciclo pausado; ao fechar, retoma pelo período
-           escondido (~8s) antes de reaparecer — inclusive depois de
-           já ter aberto uma vez. Com o rodapé na tela o balão some e o
-           ciclo pausa, para não cobrir os links dele (Para profissionais,
-           WhatsApp, Instagram, LinkedIn); ao sair do rodapé, retoma pelo
-           período escondido. O balão não captura clique
+           No máximo 3 aparições por visita: surge após ~1,5s, fica
+           visível ~4s, some por ~8s e repete até a terceira; depois
+           não volta mais. Se a pessoa abrir o assistente uma vez, o
+           balão nunca mais aparece nesta visita. Com a janela aberta
+           fica escondido; com o rodapé na tela some e o ciclo pausa,
+           para não cobrir os links dele (Para profissionais, WhatsApp,
+           Instagram, LinkedIn), retomando pelo período escondido ao
+           sair do rodapé. O balão não captura clique
            (pointer-events:none no CSS) e, com prefers-reduced-motion,
            a transição é desligada no CSS, mantendo os tempos */
         var BUBBLE_FIRST_MS = 1500;
@@ -2376,6 +2387,9 @@
         var BUBBLE_HIDDEN_MS = 8000;
         var bubbleTimer = null;
         var footerVisible = false;
+        var bubbleShows = 0;
+        var bubbleDone = false;
+        var BUBBLE_MAX_SHOWS = 3;
         function clearBubbleTimer() {
           if (bubbleTimer !== null) {
             window.clearTimeout(bubbleTimer);
@@ -2388,10 +2402,11 @@
         }
         function scheduleBubbleShow(delay) {
           clearBubbleTimer();
-          if (!bubble || footerVisible) return;
+          if (!bubble || footerVisible || bubbleDone || bubbleShows >= BUBBLE_MAX_SHOWS) return;
           bubbleTimer = window.setTimeout(function () {
             bubbleTimer = null;
-            if (isOpen || closing || footerVisible) return;
+            if (isOpen || closing || footerVisible || bubbleDone || bubbleShows >= BUBBLE_MAX_SHOWS) return;
+            bubbleShows++;
             bubble.classList.add('show');
             bubbleTimer = window.setTimeout(function () {
               bubbleTimer = null;
@@ -2440,6 +2455,52 @@
         window.addEventListener('resize', updateViewport);
         updateViewport();
 
+        /* ----- Celular: fundo travado com a janela aberta -----
+           Mesma trava dos modais do site (overflow:clip em html e body,
+           classe modal-open), só no celular; no computador o
+           comportamento continua o de sempre. Valores anteriores
+           guardados e restaurados ao fechar */
+        function isMobileView() {
+          return !!(window.matchMedia && window.matchMedia('(max-width: 620px)').matches);
+        }
+        var aiScrollLocked = false;
+        var aiSavedOverflow = null;
+        function lockAiScroll() {
+          if (aiScrollLocked || !isMobileView()) return;
+          aiScrollLocked = true;
+          aiSavedOverflow = {
+            root: document.documentElement.style.overflow,
+            body: document.body.style.overflow
+          };
+          var lockOverflow = (window.CSS && CSS.supports && CSS.supports('overflow', 'clip')) ? 'clip' : 'hidden';
+          document.documentElement.classList.add('modal-open');
+          document.body.classList.add('modal-open');
+          document.documentElement.style.overflow = lockOverflow;
+          document.body.style.overflow = lockOverflow;
+          panel.setAttribute('aria-modal', 'true');
+        }
+        function unlockAiScroll() {
+          if (!aiScrollLocked) return;
+          aiScrollLocked = false;
+          document.documentElement.classList.remove('modal-open');
+          document.body.classList.remove('modal-open');
+          if (aiSavedOverflow) {
+            document.documentElement.style.overflow = aiSavedOverflow.root;
+            document.body.style.overflow = aiSavedOverflow.body;
+            aiSavedOverflow = null;
+          }
+          panel.setAttribute('aria-modal', 'false');
+        }
+
+        /* ----- Fade dos chips: some ao chegar no fim da fileira ----- */
+        function updateChipsFade() {
+          if (!chips) return;
+          var atEnd = chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2;
+          chips.classList.toggle('at-end', atEnd);
+        }
+        if (chips) chips.addEventListener('scroll', updateChipsFade, { passive: true });
+        window.addEventListener('resize', updateChipsFade);
+
         /* ----- Abrir/fechar: a janela nasce do botão e volta a ele ----- */
         function cancelAnimations() {
           [panel].forEach(function (el) {
@@ -2462,8 +2523,11 @@
           if (isOpen || closing) return;
           isOpen = true;
           cycle++;
+          bubbleDone = true;
           pauseBubbleCycle();
+          lockAiScroll();
           panel.classList.add('open');
+          updateChipsFade();
           fab.setAttribute('aria-expanded', 'true');
           fab.setAttribute('aria-label', 'Fechar o assistente da Gente de Talento');
           updateViewport();
@@ -2499,11 +2563,12 @@
           cancelAnimations();
           fab.setAttribute('aria-expanded', 'false');
           fab.setAttribute('aria-label', 'Abrir o assistente da Gente de Talento');
-          /* Retoma o ciclo pelo período escondido (~8s) */
+          /* Balão não volta depois que o assistente foi aberto */
           scheduleBubbleShow(BUBBLE_HIDDEN_MS);
         }
         function closePanel(returnFocus) {
           if (!isOpen || closing) return;
+          unlockAiScroll();
           if (!panel.animate || reducedMotion()) {
             finishClose();
           } else {
@@ -2530,6 +2595,23 @@
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && isOpen) closePanel(true);
         });
+        /* Celular: tocar fora da janela fecha (sem ativar o que está
+           atrás); no computador, clicar fora não fecha, como antes */
+        /* Celular: gesto de arrastar fora das áreas roláveis da janela
+           (conversa e fileira de chips) não rola a página de fundo */
+        document.addEventListener('touchmove', function (e) {
+          if (!isOpen || !isMobileView()) return;
+          if (messages.contains(e.target)) return;
+          if (chips && chips.contains(e.target)) return;
+          e.preventDefault();
+        }, { passive: false });
+        document.addEventListener('click', function (e) {
+          if (!isOpen || closing || !isMobileView()) return;
+          if (panel.contains(e.target) || fab.contains(e.target)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          closePanel(false);
+        }, true);
 
         /* ----- Mensagens ----- */
         var ROBOT_SVG = '<svg class="ai-robot" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">' +
@@ -2584,7 +2666,7 @@
               ? 'Perguntas rápidas'
               : 'Minimizar perguntas';
           }
-          if (!collapsed) chips.scrollLeft = 0;
+          if (!collapsed) { chips.scrollLeft = 0; updateChipsFade(); }
         }
         if (chipsToggle) {
           chipsToggle.addEventListener('click', function () {
@@ -2641,6 +2723,12 @@
                   var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
                   if (action.goto === 'inicio') window.scrollTo({ top: 0, behavior: behavior });
                   else target.scrollIntoView({ behavior: behavior, block: 'start' });
+                  /* Foco vai para a seção (teclado/leitor de tela
+                     acompanham a rolagem), sem pular a animação */
+                  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+                  window.setTimeout(function () {
+                    target.focus({ preventScroll: true });
+                  }, behavior === 'smooth' ? 650 : 0);
                 });
               } else {
                 el = document.createElement('a');
@@ -2958,9 +3046,21 @@
           }, delay);
         }
 
+        /* Digitar/enviar a primeira pergunta minimiza as sugestões,
+           igual ao toque num chip, para a resposta ganhar espaço */
+        var typedMinimized = false;
+        function minimizeOnFirstTyped() {
+          if (typedMinimized) return;
+          typedMinimized = true;
+          if (chips && !chips.classList.contains('collapsed')) setChipsCollapsed(true);
+        }
+        input.addEventListener('input', function () {
+          if (input.value.trim()) minimizeOnFirstTyped();
+        });
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var text = input.value;
+          if (text.trim()) minimizeOnFirstTyped();
           input.value = '';
           ask(text);
           input.focus({ preventScroll: true });
