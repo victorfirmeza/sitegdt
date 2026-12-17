@@ -1220,9 +1220,12 @@
       }
       .ai-input{
         flex:1 1 auto; min-width:0; font:inherit; font-size:16px; color:var(--ink);
+        /* Altura/linha fixas: sem herdar o line-height 1.55 do corpo,
+           que no iOS fazia o cursor sobrar para fora da caixa */
+        line-height:1.25; height:50px; min-height:50px;
         -webkit-appearance:none; appearance:none;
         background:var(--bg); border:1.5px solid var(--line); border-radius:999px;
-        padding:12px 17px; min-height:50px;
+        padding:0 17px;
       }
       .ai-input::placeholder{color:var(--ink-soft); opacity:1}
       .ai-input:focus{outline:none; border-color:var(--orange-deep); box-shadow:0 0 0 3px var(--orange)}
