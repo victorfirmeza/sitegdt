@@ -2362,6 +2362,7 @@
         var chipsBar = document.getElementById('ai-chips-bar');
         var chipsToggle = document.getElementById('ai-chips-toggle');
         var chipsToggleLabel = document.getElementById('ai-chips-toggle-label');
+        var chipsCount = chipsBar ? chipsBar.querySelector('.ai-chips-count') : null;
         if (!fab || !panel || !messages || !form || !input) return;
 
         var WA_NUMBER = '5585997352346';
@@ -2371,6 +2372,21 @@
         var isOpen = false;
         var closing = false;
         var welcomed = false;
+        /* Memória curta da conversa: assunto/serviço atual para
+           entender continuações como "Quanto custa?" e montar a
+           mensagem do WhatsApp com contexto. Ao reabrir, volta
+           às 8 perguntas rápidas antigas e limpa o assunto */
+        var aiContext = { topic: '', service: '', detail: '' };
+        var ORIGINAL_CHIPS = [
+          ['Quais são os serviços?', 'Quais são os serviços?'],
+          ['Quanto custa?', 'Quanto custa?'],
+          ['Quem são Anne e Júlia?', 'Quem são Anne e Júlia?'],
+          ['Como funciona o Grupo de vagas?', 'Grupo de vagas'],
+          ['E-book de currículo', 'E-book de currículo'],
+          ['Qual é a missão e os valores?', 'Missão e valores'],
+          ['Quais empresas são clientes?', 'Clientes'],
+          ['Como falo com vocês?', 'Contato']
+        ];
         var cycle = 0;
         var ANIM_MS = 340;
         var EASING = 'cubic-bezier(.22,.9,.28,1)';
@@ -2545,6 +2561,7 @@
           fab.setAttribute('aria-expanded', 'true');
           fab.setAttribute('aria-label', 'Fechar o assistente da Gente de Talento');
           updateViewport();
+          resetConversationSuggestions();
           if (!welcomed) {
             welcomed = true;
             addBotMessage({
@@ -2687,6 +2704,61 @@
             setChipsCollapsed(!chips.classList.contains('collapsed'));
           });
         }
+        /* Sugestões dinâmicas: depois de uma resposta, a fileira
+           troca para os próximos passos daquele assunto. Ao
+           reabrir o assistente, voltam as 8 perguntas antigas */
+        function renderChips(list) {
+          if (!chips) return;
+          chips.innerHTML = '';
+          list.forEach(function (item) {
+            var q = Array.isArray(item) ? item[0] : item;
+            var label = Array.isArray(item) ? item[1] : item;
+            var btn = document.createElement('button');
+            btn.className = 'ai-chip';
+            btn.type = 'button';
+            btn.setAttribute('data-q', q);
+            btn.textContent = label;
+            chips.appendChild(btn);
+          });
+          if (chipsCount) chipsCount.textContent = String(list.length);
+          chips.scrollLeft = 0;
+          updateChipsFade();
+        }
+        function setDynamicChips(list) {
+          if (!list || !list.length) return;
+          renderChips(list);
+          setChipsCollapsed(false);
+        }
+        function resetConversationSuggestions() {
+          aiContext = { topic: '', service: '', detail: '' };
+          typedMinimized = false;
+          renderChips(ORIGINAL_CHIPS);
+          if (chips) {
+            chips.classList.remove('collapsed');
+            chips.setAttribute('aria-hidden', 'false');
+            if ('inert' in chips) chips.inert = false;
+          }
+          if (chipsBar) chipsBar.hidden = true;
+          if (chipsToggle) chipsToggle.setAttribute('aria-expanded', 'false');
+          if (chipsToggleLabel) chipsToggleLabel.textContent = 'Perguntas rápidas';
+        }
+        function defaultSuggestions() {
+          var byTopic = {
+            clima: ['Como funciona o diagnóstico?', 'Quanto custa?', 'Falar com a equipe'],
+            recrutamento: ['É uma vaga pontual', 'Contrato com frequência', 'Quanto custa?'],
+            treinamento: ['Quanto custa?', 'Falar com a equipe', 'Quais são os serviços?'],
+            mentoria: ['Quanto custa?', 'Falar com a equipe', 'Quais são os serviços?'],
+            leitura: ['Quanto custa?', 'Falar com a equipe', 'Quais são os serviços?'],
+            consultoria: ['Quanto custa?', 'Falar com a equipe', 'Quais são os serviços?'],
+            profissional: ['Quero o grupo de vagas', 'Quero o e-book', 'Sou empresa, não profissional'],
+            servicos: ['Minha equipe está desmotivada', 'Preciso contratar um vendedor', 'Quanto custa?'],
+            equipe: ['Quais são os serviços?', 'Missão e valores', 'Contato'],
+            clientes: ['Quais são os serviços?', 'Contato', 'Grupo de vagas'],
+            missao: ['Quais são os serviços?', 'Quem são Anne e Júlia?', 'Contato'],
+            contato: ['Quais são os serviços?', 'Grupo de vagas', 'E-book de currículo']
+          };
+          return byTopic[aiContext.topic] || ['Quais são os serviços?', 'Grupo de vagas', 'Contato'];
+        }
         function addUserMessage(text) {
           var row = document.createElement('div');
           row.className = 'ai-msg user';
@@ -2788,7 +2860,7 @@
         /* ----- Ações de encaminhamento ----- */
         function waAction(message, label) {
           return {
-            label: label || 'WhatsApp (85) 99735-2346',
+            label: label || 'Chamar no WhatsApp',
             cls: 'wa', icon: 'wa',
             href: 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message)
           };
@@ -2801,12 +2873,18 @@
           };
         }
         /* Não sabe: admite e encaminha com a pergunta já na mensagem */
+        function contextSuffix() {
+          if (aiContext.service) return ' Estávamos falando de ' + aiContext.service + (aiContext.detail ? ' (' + aiContext.detail + ')' : '') + '.';
+          if (aiContext.topic === 'profissional') return ' Estávamos falando do caminho para profissionais (Grupo de vagas e e-book).';
+          return '';
+        }
         function forward(question, lead) {
           return {
             p: [lead || 'Essa eu não sei responder com as informações do site — e prefiro não inventar.',
                 'Fala direto com a equipe da Gente de Talento: já deixo sua pergunta pronta na mensagem.'],
+            chips: defaultSuggestions(),
             actions: [
-              waAction('Olá! Vim pelo site da Gente de Talento e perguntei ao assistente: "' + question + '". Podem me ajudar?'),
+              waAction('Olá! Vim pelo site da Gente de Talento e perguntei ao assistente: "' + question + '".' + contextSuffix() + ' Podem me ajudar?'),
               emailAction('Pergunta pelo site — Gente de Talento',
                 'Olá, equipe da Gente de Talento!\n\nPerguntei ao assistente do site: "' + question + '"\n\nPodem me ajudar?\n\nObrigado(a)!')
             ]
@@ -2819,11 +2897,163 @@
         }
         function answerFor(rawQuestion) {
           var q = ' ' + normalize(rawQuestion).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+          /* Erros leves de digitação: corrige palavras-chave
+             conhecidas a 1 edição de distância (2 nas longas),
+             sem mudar o sentido da pergunta */
+          (function correctTypos() {
+            var keywords = ['desmotivada','desmotivado','contratar','vendedor','curriculo','servicos','missao','valores','clientes','contato','treinamento','mentoria','leitura','consultoria','clima','diagnostico','recrutamento','selecao','preco','custa','vagas','emprego','ebook','hotmart','lideranca','capacitacao','engajamento','conflito','apresentacao','orcamento','investimento'];
+            function dist(a, b) {
+              var m = a.length, n = b.length, d = [], i, j;
+              for (i = 0; i <= m; i++) d[i] = [i];
+              for (j = 0; j <= n; j++) d[0][j] = j;
+              for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
+                d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+              }
+              return d[m][n];
+            }
+            q = ' ' + q.trim().split(' ').map(function (word) {
+              if (word.length < 5 || keywords.indexOf(word) !== -1) return word;
+              var best = null, bestDist = 99;
+              keywords.forEach(function (kw) {
+                var dd = dist(word, kw);
+                if (dd < bestDist) { bestDist = dd; best = kw; }
+              });
+              var limit = word.length >= 9 ? 2 : 1;
+              return bestDist <= limit ? best : word;
+            }).join(' ') + ' ';
+          })();
           function has() {
             for (var i = 0; i < arguments.length; i++) {
               if (q.indexOf(arguments[i]) !== -1) return true;
             }
             return false;
+          }
+          function setContext(topic, service, detail) {
+            aiContext = { topic: topic || '', service: service || '', detail: detail || '' };
+          }
+          function waContextMessage(extra) {
+            var base = 'Olá! Vim pelo site da Gente de Talento';
+            if (aiContext.service) base += ' e estava falando com o assistente sobre ' + aiContext.service;
+            if (aiContext.detail) base += ' (' + aiContext.detail + ')';
+            return base + '. ' + (extra || 'Podem me ajudar?');
+          }
+
+          /* Trava anti-invenção: desconto, garantia, promessa de
+             resultado e serviço que não está no site nunca são
+             afirmados — admite e direciona para contato */
+          if (has('desconto', 'promocao', 'cupom', 'garantia', 'garantido', 'garantem', 'garante', 'resultado garantido', 'promete', 'promessa')) {
+            return forward(rawQuestion, 'Isso não está aqui no site — desconto, garantia ou promessa de resultado eu não posso afirmar. Quem confirma as condições é a equipe, na apresentação ou proposta.');
+          }
+          if (has('contabilidade', 'marketing', 'juridico', 'advocacia', 'folha de pagamento', 'departamento pessoal', 'terceirizacao de vendas', 'criacao de site', 'design grafico', 'coaching')) {
+            return forward(rawQuestion, 'Esse serviço não está entre os que a Gente de Talento apresenta aqui no site, então não vou afirmar que fazemos. A equipe confirma para você:');
+          }
+          /* ----- Conversa guiada (sem inventar: só o site) ----- */
+          /* Falar com a equipe, com o contexto da conversa */
+          if (has('falar com a equipe', 'falar com voces', 'quero falar com', 'chamar no whatsapp', 'montar a mensagem', 'abrir whatsapp')) {
+            return {
+              p: ['Claro! Já deixo a mensagem pronta com o contexto da nossa conversa, é só confirmar o envio por lá.'],
+              chips: defaultSuggestions(),
+              actions: [
+                waAction(waContextMessage('Podem me ajudar?')),
+                emailAction('Contato pelo site — Gente de Talento',
+                  'Olá, equipe da Gente de Talento!\n\nVim pelo site.' + contextSuffix() + '\n\nPodem me ajudar?\n\nObrigado(a)!')
+              ]
+            };
+          }
+          /* Equipe desmotivada e afins -> Clima e Diagnóstico */
+          if (has('desmotivad', 'equipe triste', 'time desanimado', 'ambiente ruim', 'ambiente pesado', 'muito conflito', 'conflitos na equipe', 'engajamento baixo', 'clima ruim', 'clima pesado', 'pessoas desmotivadas')) {
+            setContext('clima', 'Clima e Diagnóstico', 'equipe desmotivada');
+            return {
+              p: ['Entendi. Quando a equipe está desmotivada, um caminho que a Gente de Talento oferece é o Clima e Diagnóstico: pesquisa e diagnóstico para construir culturas fortes e alinhadas aos valores da empresa.',
+                  'Quer um resumo de como funciona ou prefere falar direto com a equipe?'],
+              chips: ['Como funciona o diagnóstico?', 'Falar com a equipe', 'E treinamento, resolve?'],
+              actions: [{ label: 'Ver os serviços', cls: 'primary', goto: 'servicos' }]
+            };
+          }
+          /* Como funciona o diagnóstico: resumo só com o que o
+             site sustenta, sem criar etapas oficiais novas */
+          if (has('como funciona o diagnostico', 'como funciona o clima', 'resumo de como funciona', 'como e o diagnostico') ||
+              (aiContext.topic === 'clima' && has('como funciona', 'como e', 'me mostra', 'mostra como'))) {
+            setContext('clima', 'Clima e Diagnóstico', aiContext.detail || 'equipe desmotivada');
+            return {
+              p: ['Pelo que está aqui no site: é um trabalho de pesquisa e diagnóstico do clima, voltado a construir uma cultura forte e alinhada aos valores da empresa.',
+                  'Os detalhes de como seria na sua empresa — metodologia, etapas e condições — vão na apresentação que a equipe envia, porque dependem da sua realidade. Não quero te passar um desenho que não seja o oficial.'],
+              chips: ['Quanto custa?', 'Falar com a equipe', 'E treinamento, resolve?'],
+              actions: [
+                waAction(waContextMessage('Podem me enviar a apresentação detalhada?')),
+                { label: 'Ver os serviços', goto: 'servicos' }
+              ]
+            };
+          }
+          /* Treinamento resolve? / comparar caminhos */
+          if (has('treinamento resolve', 'comparar diagnostico', 'diagnostico ou treinamento', 'treinamento ou diagnostico')) {
+            return {
+              p: ['Os dois serviços existem aqui: Treinamento e Desenvolvimento são capacitações personalizadas para equipes e lideranças; Clima e Diagnóstico é pesquisa e diagnóstico para culturas fortes e alinhadas aos valores.',
+                  'Qual caminho faz sentido para a sua empresa depende da situação — isso a equipe avalia com você, sem eu prometer resultado por aqui.'],
+              chips: ['Como funciona o diagnóstico?', 'Quanto custa?', 'Falar com a equipe'],
+              actions: [
+                waAction(waContextMessage('Podem me ajudar a entender qual caminho faz sentido?')),
+                { label: 'Ver os serviços', goto: 'servicos' }
+              ]
+            };
+          }
+          /* Contratar pessoa/cargo -> Recrutamento guiado */
+          if (has('preciso contratar', 'quero contratar um', 'quero contratar uma', 'contratar vendedor', 'contratar funcionario', 'contratar colaborador', 'contratar pessoa', 'contratar profissional', 'contratar gerente', 'contratar analista', 'contratar assistente', 'vaga aberta', 'preciso de um vendedor', 'preciso de funcionario')) {
+            setContext('recrutamento', 'Recrutamento e Seleção', 'contratação');
+            return {
+              p: ['Para contratar, o serviço é Recrutamento e Seleção: busca e escolha de candidatos alinhados à cultura da empresa.',
+                  'É uma vaga pontual ou você contrata com frequência? Isso ajuda a equipe a montar a proposta certa.'],
+              chips: ['É uma vaga pontual', 'Contrato com frequência', 'Pedir apresentação'],
+              actions: [{ label: 'Ver os serviços', cls: 'primary', goto: 'servicos' }]
+            };
+          }
+          /* Continuação: pontual x frequência */
+          if (aiContext.topic === 'recrutamento' && has('pontual', 'frequencia', 'frequente', 'sempre contrato', 'toda hora')) {
+            var detail = has('pontual') ? 'uma vaga pontual' : 'contratações frequentes';
+            setContext('recrutamento', 'Recrutamento e Seleção', detail);
+            return {
+              p: ['Perfeito, anotei aqui na conversa: ' + detail + '. Já deixo isso na mensagem para a equipe, para você não repetir tudo.'],
+              chips: ['Quanto custa?', 'Falar com a equipe', 'Quais são os serviços?'],
+              actions: [waAction(waContextMessage('Podem me enviar a apresentação detalhada?'))]
+            };
+          }
+          /* Pedir apresentação com contexto */
+          if (has('pedir apresentacao', 'quero a apresentacao', 'enviar a apresentacao', 'manda a apresentacao')) {
+            return {
+              p: ['Claro! A apresentação detalhada, com metodologia, etapas do processo e condições de contratação, quem envia é a equipe. Já deixo o pedido pronto com o contexto da nossa conversa:'],
+              chips: defaultSuggestions(),
+              actions: [
+                waAction(waContextMessage('Podem me enviar a apresentação detalhada?')),
+                emailAction('Apresentação dos serviços — Gente de Talento',
+                  'Olá, equipe da Gente de Talento!\n\nQuero receber a apresentação detalhada.' + contextSuffix() + '\n\nObrigado(a)!')
+              ]
+            };
+          }
+          /* Caminho do profissional, continuações */
+          if (has('quero o grupo de vagas', 'quero entrar no grupo', 'entrar no grupo')) {
+            setContext('profissional', '', 'Grupo de vagas');
+            return {
+              p: ['É só tocar no botão para entrar no Grupo de vagas no WhatsApp, onde as oportunidades são compartilhadas.'],
+              chips: ['Quero o e-book', 'Sou empresa, não profissional', 'Contato'],
+              actions: [{ label: 'Entrar no Grupo de vagas', cls: 'wa', icon: 'wa', href: GRUPO_VAGAS }]
+            };
+          }
+          if (has('quero o e book', 'quero o ebook', 'quero comprar o e book', 'quero o livro')) {
+            setContext('profissional', '', 'e-book de currículo');
+            return {
+              p: ['O e-book é o “Estratégias para um Currículo de Sucesso”, com estratégias práticas para um currículo que cativa recrutadores, incluindo técnicas como o Método STAR. A compra é na Hotmart:'],
+              chips: ['Quero o grupo de vagas', 'Sou empresa, não profissional', 'Contato'],
+              actions: [{ label: 'Ver e-book na Hotmart', cls: 'primary', href: EBOOK_HOTMART }]
+            };
+          }
+          if (has('sou empresa', 'sou de empresa', 'para minha empresa mesmo')) {
+            setContext('servicos', '', '');
+            return {
+              p: ['Perfeito, então o caminho é o dos serviços para empresas. São seis: Recrutamento e Seleção, Treinamento e Desenvolvimento, Mentoria, Grupos de Leitura, Clima e Diagnóstico e Consultoria de RH.',
+                  'Me conta o que você procura — contratar, treinar, diagnosticar o clima — que eu indico o caminho.'],
+              chips: ['Minha equipe está desmotivada', 'Preciso contratar um vendedor', 'Quanto custa?'],
+              actions: [{ label: 'Ver os serviços', cls: 'primary', goto: 'servicos' }]
+            };
           }
 
           /* Prazo/duração não consta no site */
@@ -2833,12 +3063,18 @@
           /* Preço: o valor depende do serviço contratado; investimento
              e condições vão na proposta/apresentação, com direcionamento
              para o contato com a equipe */
-          function priceAnswer() {
+          function priceAnswer(question) {
+            var serv = aiContext.service;
             return {
-              p: ['Não tenho uma tabela de preços aqui: o investimento depende do serviço e do escopo, e vai detalhado na apresentação ou proposta que a equipe envia — com metodologia, etapas do processo e condições de contratação.',
-                  'Quer que eu te encaminhe? Já deixo a pergunta pronta:'],
+              p: [serv
+                    ? 'Sobre ' + serv + ': não tenho um valor fechado aqui, e não vou inventar um. O investimento depende do escopo e vai detalhado na apresentação ou proposta que a equipe envia — com metodologia, etapas do processo e condições de contratação.'
+                    : 'Não tenho uma tabela de preços aqui e não vou inventar um valor: o investimento depende do serviço e do escopo, e vai detalhado na apresentação ou proposta que a equipe envia — com metodologia, etapas do processo e condições de contratação.',
+                  'Quer que eu te encaminhe? Já deixo a pergunta pronta' + (serv ? ', com o contexto da nossa conversa:' : ':')],
+              chips: defaultSuggestions(),
               actions: [
-                waAction('Olá! Vim pelo site da Gente de Talento e quero saber os valores dos serviços para a minha empresa. Podem me enviar a apresentação detalhada?'),
+                waAction(serv
+                  ? waContextMessage('Podem me enviar a apresentação detalhada com os valores?')
+                  : 'Olá! Vim pelo site da Gente de Talento e perguntei ao assistente: "' + (question || 'Quanto custa?') + '". Podem me enviar a apresentação detalhada com os valores?'),
                 emailAction('Valores dos serviços — Gente de Talento',
                   'Olá, equipe da Gente de Talento!\n\nQuero saber os valores dos serviços para a minha empresa. Podem me enviar a apresentação detalhada, com metodologia, etapas e condições?\n\nObrigado(a)!')
               ]
@@ -2850,11 +3086,12 @@
              contato. Vem antes do preço para a missão não ficar de
              fora quando a pergunta junta os dois assuntos */
           if (has('missao', 'dna', 'proposito')) {
+            setContext('missao', '', '');
             var missionAnswer = {
               p: ['Nossa missão: oferecer soluções personalizadas e inovadoras em gestão de pessoas, impulsionando o crescimento sustentável das empresas e dos profissionais.']
             };
             if (has('valor', 'preco', 'custa', 'custo', 'investimento', 'orcamento')) {
-              var valuesAnswer = priceAnswer();
+              var valuesAnswer = priceAnswer(rawQuestion);
               missionAnswer.p = missionAnswer.p.concat(valuesAnswer.p);
               missionAnswer.actions = valuesAnswer.actions;
             }
@@ -2864,21 +3101,24 @@
              preço para pergunta de currículo/vagas/e-book indicar os
              dois caminhos, sem inventar preço nem prazo */
           if (has('vaga', 'emprego', 'curriculo', 'grupo de vagas', 'trabalhar com voces', 'oportunidade', 'ebook', 'e book', 'hotmart', 'recolocacao', 'metodo star')) {
+            setContext('profissional', '', '');
             return {
               p: ['Temos dois caminhos para profissionais: o Grupo de vagas no WhatsApp, onde as oportunidades são compartilhadas, e o e-book “Estratégias para um Currículo de Sucesso”, com estratégias práticas para um currículo que cativa recrutadores, incluindo técnicas como o Método STAR.',
                   'É só escolher por onde começar:'],
+              chips: ['Quero o grupo de vagas', 'Quero o e-book', 'Sou empresa, não profissional'],
               actions: [
                 { label: 'Entrar no Grupo de vagas', cls: 'wa', icon: 'wa', href: GRUPO_VAGAS },
                 { label: 'Ver e-book na Hotmart', cls: 'primary', href: EBOOK_HOTMART },
-                waAction('Olá! Vim pelo site da Gente de Talento e quero saber mais sobre as vagas. Podem me ajudar?', 'Falar no WhatsApp')
+                waAction('Olá! Vim pelo site da Gente de Talento e quero saber mais sobre as vagas. Podem me ajudar?')
               ]
             };
           }
           if (has('preco', 'custa', 'custo', 'valor', 'investimento', 'orcamento', 'quanto e', 'quanto fica', 'tabela')) {
-            return priceAnswer();
+            return priceAnswer(rawQuestion);
           }
           /* Serviços, um a um */
           if (has('recrutamento', 'selecao', 'triagem', 'contratar funcionario', 'contratar colaborador')) {
+            setContext('recrutamento', 'Recrutamento e Seleção', '');
             return {
               p: ['Recrutamento e Seleção: busca e escolha de candidatos alinhados à cultura da empresa.',
                   'A metodologia em etapas, os níveis de cargo, o investimento e as condições vão numa proposta própria, que a equipe envia conforme a sua necessidade.'],
@@ -2889,6 +3129,7 @@
             };
           }
           if (has('mentoria', 'mentor')) {
+            setContext('mentoria', 'Mentoria', '');
             return {
               p: ['Mentoria: acompanhamento personalizado, a partir de diagnóstico, para líderes e profissionais de RH desenvolverem competências e guiarem equipes com excelência.',
                   'É um dos trabalhos que a Gente de Talento faz junto às lideranças, dentro das empresas clientes.'],
@@ -2899,6 +3140,7 @@
             };
           }
           if (has('leitura', 'livro', 'grupo de leitura')) {
+            setContext('leitura', 'Grupos de Leitura', '');
             return {
               p: ['Grupos de Leitura: encontros de leitura e debate orientados, com o pensamento crítico como resultado — mais clareza para comunicar e resolver problemas.'],
               actions: [
@@ -2908,6 +3150,7 @@
             };
           }
           if (has('treinamento', 'capacitacao', 'curso', 'workshop', 'palestra', 'desenvolvimento de lideranca', 'lideranca')) {
+            setContext('treinamento', 'Treinamento e Desenvolvimento', '');
             return {
               p: ['Treinamento e Desenvolvimento: capacitações personalizadas para equipes e lideranças.',
                   'Os temas, a metodologia e os formatos vão numa apresentação própria, montada conforme a necessidade da sua empresa.'],
@@ -2918,6 +3161,7 @@
             };
           }
           if (has('clima', 'diagnostico', 'cultura organizacional', 'cultura da empresa', 'engajamento')) {
+            setContext('clima', 'Clima e Diagnóstico', '');
             return {
               p: ['Clima e Diagnóstico: pesquisa e diagnóstico para construir culturas fortes e alinhadas aos valores da empresa.'],
               actions: [
@@ -2927,6 +3171,7 @@
             };
           }
           if (has('consultoria', 'implantar rh', 'implantacao de rh', 'politicas de rh', 'gestao de pessoas', 'rh da minha empresa', 'estruturar o rh')) {
+            setContext('consultoria', 'Consultoria de RH', '');
             return {
               p: ['Consultoria de RH: implantação de RH e desenvolvimento de políticas e estratégias de gestão de pessoas.',
                   'É a solução para estruturar a gestão de pessoas com estratégia, do recrutamento à cultura organizacional.'],
@@ -2938,6 +3183,7 @@
           }
           /* Visão geral dos serviços */
           if (has('servico', 'o que voces fazem', 'o que fazem', 'oferecem', 'solucoes', 'o que a gente de talento', 'o que e a gente de talento', 'o que possui', 'o que tem', 'ajudar minha empresa', 'para minha empresa', 'para a minha empresa', 'areas de atuacao', 'atuacao')) {
+            setContext('servicos', '', '');
             return {
               p: ['A Gente de Talento oferece soluções em desenvolvimento humano para a sua empresa, suas lideranças e suas equipes. São seis serviços:'],
               list: [
@@ -2956,6 +3202,7 @@
           }
           /* Quem são Anne e Júlia / sobre */
           if (has('anne', 'julia', 'equipe', 'quem sao', 'quem e', 'fundador', 'responsavel', 'sobre voces', 'historia', 'quem faz', 'socias')) {
+            setContext('equipe', '', '');
             return {
               p: ['A Gente de Talento é conduzida por duas profissionais:',
                   'Anne Caroline — profissional de RH, MBA em Gestão Estratégica de Pessoas e graduanda em Psicologia.',
@@ -2966,6 +3213,7 @@
           }
           /* Clientes */
           if (has('cliente', 'empresas que confiam', 'quem ja contratou', 'portfolio', 'parceiros', 'atendem quais')) {
+            setContext('clientes', '', '');
             return {
               p: ['Entre as empresas que confiam na Gente de Talento estão Pathfind, Grupo Clementino Fraga, MakNorte, Prollabor, Instituto de Arquitetos do Brasil e Redepel.',
                   'A grade completa de clientes está aqui no site, em "Empresas que confiam na Gente de Talento", logo depois dos serviços.'],
@@ -2996,7 +3244,8 @@
             };
           }
           /* Contato */
-          if (has('contato', 'whatsapp', 'telefone', 'numero', 'email', 'e mail', 'instagram', 'linkedin', 'falar com', 'conversar', 'rede social', 'redes sociais')) {
+          if (has('contato', 'whatsapp', 'telefone', 'numero', 'email', 'e mail', 'instagram', 'linkedin', 'falar com', 'falo com', 'como falo', 'conversar', 'rede social', 'redes sociais')) {
+            setContext('contato', '', '');
             return {
               p: ['Você pode falar com a Gente de Talento por aqui:'],
               list: [
@@ -3024,7 +3273,7 @@
             return forward(rawQuestion, 'As formas de pagamento vão nas condições da proposta e não estão aqui no site — essa eu não sei responder.');
           }
           /* Sobre o próprio assistente */
-          if (has('quem e voce', 'voce e um robo', 'voce e ia', 'assistente', 'seu nome')) {
+          if (has('quem e voce', 'voce e um robo', 'voce e ia', 'voce e o assistente', 'seu nome')) {
             return {
               p: ['Eu sou o assistente da Gente de Talento aqui no site. Respondo com as informações da empresa: serviços, missão e valores, equipe, clientes, Grupo de vagas e contatos.',
                   'E o que eu não sei, encaminho direto para a equipe no WhatsApp ou no e-mail. Quer perguntar alguma coisa?']
@@ -3056,7 +3305,9 @@
           var delay = reducedMotion() ? 250 : 700;
           window.setTimeout(function () {
             if (typing.parentNode) typing.parentNode.removeChild(typing);
-            addBotMessage(answerFor(text));
+            var answer = answerFor(text);
+            addBotMessage(answer);
+            setDynamicChips(answer.chips || defaultSuggestions());
           }, delay);
         }
 
@@ -3085,14 +3336,17 @@
              o cursor no iOS */
           scrollToBottom();
         });
-        document.querySelectorAll('#ai-chips .ai-chip').forEach(function (chip) {
-          chip.addEventListener('click', function () {
+        if (chips) {
+          chips.addEventListener('click', function (e) {
+            var chip = e.target.closest ? e.target.closest('.ai-chip') : null;
+            if (!chip || !chips.contains(chip)) return;
             /* Agrupa/minimiza as sugestões para a resposta
-               aparecer com espaço para ser lida */
+               aparecer com espaço para ser lida; depois da
+               resposta, entram as sugestões do assunto */
             setChipsCollapsed(true);
             ask(chip.getAttribute('data-q'));
           });
-        });
+        }
       })();
     </script>
   </body>
