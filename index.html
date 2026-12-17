@@ -1220,12 +1220,13 @@
       }
       .ai-input{
         flex:1 1 auto; min-width:0; font:inherit; font-size:16px; color:var(--ink);
-        /* Altura/linha fixas: sem herdar o line-height 1.55 do corpo,
-           que no iOS fazia o cursor sobrar para fora da caixa */
-        line-height:1.25; height:50px; min-height:50px;
+        /* Métrica normal do campo: sem herdar o line-height 1.55 do
+           corpo nem forçar altura/linha, que no iOS desalinhavam o
+           cursor da caixa; respiro vertical por padding */
+        line-height:normal; min-height:50px; caret-color:var(--ink);
         -webkit-appearance:none; appearance:none;
         background:var(--bg); border:1.5px solid var(--line); border-radius:999px;
-        padding:0 17px;
+        padding:13px 17px;
       }
       .ai-input::placeholder{color:var(--ink-soft); opacity:1}
       .ai-input:focus{outline:none; border-color:var(--orange-deep); box-shadow:0 0 0 3px var(--orange)}
@@ -1259,6 +1260,10 @@
           bottom:calc(90px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + var(--ai-kb, 0px));
           height:min(640px, calc(var(--ai-vvh, 100dvh) - 118px));
           border-radius:24px;
+          /* Sem animar bottom/altura com o teclado abrindo: no iOS o
+             cursor não acompanha o painel em movimento e fica fora
+             da caixa; a janela acompanha o teclado de uma vez */
+          transition:none; will-change:auto;
         }
         /* Teclado aberto: a janela encolhe e sobe para cima dele,
            com o campo de pergunta sempre visível */
@@ -2442,11 +2447,17 @@
            visualViewport mede a área visível de verdade; a diferença
            para a altura da janela é o teclado. O CSS usa --ai-kb e
            --ai-vvh para manter o campo de pergunta sempre visível */
+        var lastKb = -1, lastVvh = -1;
         function updateViewport() {
           var vv = window.visualViewport;
           if (!vv) return;
-          var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-          document.documentElement.style.setProperty('--ai-vvh', vv.height + 'px');
+          var kb = Math.round(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
+          var vvh = Math.round(vv.height);
+          /* Só mexe no painel quando o valor muda de verdade, para
+             não reposicionar a janela com o campo focado à toa */
+          if (kb === lastKb && vvh === lastVvh) return;
+          lastKb = kb; lastVvh = vvh;
+          document.documentElement.style.setProperty('--ai-vvh', vvh + 'px');
           document.documentElement.style.setProperty('--ai-kb', kb + 'px');
           panel.classList.toggle('kb-open', kb > 80);
           if (isOpen && kb > 80) scrollToBottom();
@@ -3069,7 +3080,10 @@
           input.focus({ preventScroll: true });
         });
         input.addEventListener('focus', function () {
-          window.setTimeout(function () { updateViewport(); scrollToBottom(); }, 350);
+          /* Sem reposicionar com atraso: o visualViewport avisa
+             quando o teclado sobe; forçar de novo dessincroniza
+             o cursor no iOS */
+          scrollToBottom();
         });
         document.querySelectorAll('#ai-chips .ai-chip').forEach(function (chip) {
           chip.addEventListener('click', function () {
