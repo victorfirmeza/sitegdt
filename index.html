@@ -2760,7 +2760,10 @@
         function setDynamicChips(list) {
           if (!list || !list.length) return;
           renderChips(list);
-          setChipsCollapsed(false);
+          /* Depois da resposta, as opções ficam recolhidas na
+             pílula "Perguntas rápidas" para a leitura ficar livre;
+             só expandem quando a pessoa toca na pílula */
+          setChipsCollapsed(true);
         }
         function resetConversationSuggestions() {
           aiContext = { topic: '', service: '', detail: '' };
